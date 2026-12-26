@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>BudoQuant · Dashboard Privata KAMA Cycle v2</title>
+<style>
+  :root {
+    --bg: #07090d;
+    --surface: #0e1219;
+    --surface-2: #141923;
+    --border: #1e2533;
+    --text: #eef1f6;
+    --muted: #8b95a7;
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.14);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.14);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.14);
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.14);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.45; }
+  .wrap { max-width: 1460px; margin: 0 auto; padding: 24px 16px 56px; }
+  header { margin-bottom: 22px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+  h1 { margin: 0 0 6px; font-size: 1.45rem; font-weight: 700; }
+  .subtitle { margin: 0; color: var(--muted); font-size: 0.9rem; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font-family: var(--mono); }
+  .pill strong { color: var(--text); }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+  h2 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 600; }
+  .caption { margin: 0 0 12px; color: var(--muted); font-size: 0.84rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 10px; }
+  .card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .card-title { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .card-val { font-size: 1.28rem; font-weight: 700; font-family: var(--mono); margin: 4px 0; }
+  .card-detail { font-size: 0.78rem; color: var(--muted); word-break: break-word; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .seg { display: inline-flex; flex-wrap: wrap; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 3px; }
+  .seg button { border: 0; background: transparent; color: var(--muted); padding: 6px 11px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 500; }
+  .seg button.active { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
+  .search { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 7px 12px; border-radius: 8px; font-size: 0.86rem; min-width: 220px; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.03em; background: var(--surface-2); }
+  td.num, th.num { text-align: right; font-family: var(--mono); }
+  tr:last-child td { border-bottom: 0; }
+  tr:hover td { background: rgba(255, 255, 255, 0.02); }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 600; font-family: var(--mono); }
+  .tag-bull { background: var(--green-bg); color: var(--green); }
+  .tag-zone { background: var(--accent-bg); color: var(--accent); }
+  .tag-flat { background: rgba(139, 149, 167, 0.14); color: var(--muted); }
+  .pos { color: var(--green); }
+  .acc { color: var(--accent); }
+  .neg { color: var(--red); }
+  footer { text-align: center; color: var(--muted); font-size: 0.78rem; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>BudoQuant · Dashboard Privata KAMA Cycle v2</h1>
+    <p class="subtitle" id="summary-line"></p>
+    <div class="badge-row" id="meta-pills"></div>
+  </header>
+
+  <section>
+    <h2>Panoramica Ciclo (Telemetria Interna)</h2>
+    <p class="caption">Dual KAMA su timeframe ciclico (1W TradFi, 1M Crypto + NFLX), barra chiusa confermata (No-Lookahead). Scala accumulo L1–L4, Leg 1 (Fast KAMA) e Leg 2 (M18 BTC / Upper TP).</p>
+    <div class="cards" id="overview-cards"></div>
+  </section>
+
+  <section>
+    <h2 id="board-heading">KAMA Cycle v2 · Universo Completo</h2>
+    <div class="controls">
+      <div class="seg" id="cls-seg"></div>
+      <div class="seg" id="filt-seg"></div>
+      <input class="search" id="search-input" type="search" placeholder="Cerca simbolo (es. BTC, GLD, AAPL)..." />
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Asset</th>
+            <th>Classe</th>
+            <th>TF</th>
+            <th>Regime</th>
+            <th class="num">Prezzo</th>
+            <th class="num">Fast KAMA</th>
+            <th class="num">Slow KAMA</th>
+            <th class="num">vs Fast</th>
+            <th class="num">L1</th>
+            <th class="num">L2</th>
+            <th class="num">L3</th>
+            <th class="num">L4</th>
+            <th class="num">Dist L1</th>
+            <th>Zona</th>
+            <th>Leg 1</th>
+            <th>Leg 2</th>
+            <th>Ultima Barra</th>
+          </tr>
+        </thead>
+        <tbody id="board-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="events-section">
+    <h2>Eventi Recenti Cambio Regime</h2>
+    <p class="caption">Storico delle ultime transizioni di regime ciclico rilevate dal motore live.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Orario (CET)</th>
+            <th>Asset</th>
+            <th>Prima</th>
+            <th>Dopo</th>
+          </tr>
+        </thead>
+        <tbody id="events-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    BudoQuant · Dashboard Privata KAMA Cycle v2 · Uso interno Filippo Budini · noindex/nofollow
+  </footer>
+</div>
+
+<script>
+const CYCLE_LIVE = {"updated":"2026-12-26 15:50 CET","months":32.2,"m18":"2025-10-19","universe":{"tradfi":61,"crypto":15,"total":17,"skipped":[]},"assets":[{"a":"NFLX","cls":"tradfi","tf":"1M","sector":"HB_Stocks","exit_mode":"SCALED_2T","tp1":103.65,"tp2":120.92,"reg":"BULL · L1–L4","px":65.59,"fk":86.37,"sk":71.49,"l1":60.77,"l2":53.62,"l3":46.47,"l4":39.32,"d":7.93,"below":null,"vf":-24.06,"leg1":"TP1 +20% (103.65) · 50%","leg2":"TP2 +40% (120.92) · 50%","bar":"2026-12-01"},{"a":"XLC","cls":"tradfi","tf":"1W","sector":"TradFi_Core","exit_mode":"SCALED_2T","tp1":114.25,"tp2":119.69,"reg":"BULL · L1–L4","px":118.03,"fk":108.81,"sk":98.86,"l1":93.92,"l2":88.98,"l3":84.03,"l4":79.09,"d":25.67,"below":null,"vf":8.48,"leg1":"TP1 +5% (114.25) · 50% [HIT]","leg2":"TP2 +10% (119.69) · 50%","bar":"2026-12-14"},{"a":"BTC","cls":"crypto","tf":"1M","sector":"BTC","exit_mode":"SCALED_2T","tp1":107165.81,"tp2":128598.97,"reg":"BULL · L1–L4","px":49390.82,"fk":71443.87,"sk":51993.12,"l1":44194.15,"l2":38994.84,"l3":33795.52,"l4":28596.21,"d":11.76,"below":null,"vf":-30.87,"leg1":"TP1 +50% (107165.81) · 50%","leg2":"TP2 +80% (128598.97) · 50%","bar":"2026-11-01"},{"a":"ETH","cls":"crypto","tf":"1M","sector":"Crypto_Majors","exit_mode":"HYBRID","tp1":null,"tp2":null,"reg":"BULL · L1–L4","px":1577.64,"fk":2401.64,"sk":2049.6,"l1":1434.72,"l2":1229.76,"l3":1024.8,"l4":819.84,"d":9.96,"below":null,"vf":-34.31,"leg1":"prezzo sotto Fast KAMA","leg2":"non raggiunto","bar":"2026-11-01"},{"a":"BNB","cls":"crypto","tf":"1M","sector":"Crypto_Majors","exit_mode":"HYBRID","tp1":null,"tp2":null,"reg":"BULL · L1–L4","px":466.8,"fk":669.67,"sk":421.06,"l1":336.85,"l2":294.74,"l3":252.64,"l4":210.53,"d":38.58,"below":null,"vf":-30.29,"leg1":"prezzo sotto Fast KAMA","leg2":"non raggiunto","bar":"2026-11-01"},{"a":"SOL","cls":"crypto","tf":"1M","sector":"Crypto_Majors","exit_mode":"HYBRID","tp1":null,"tp2":null,"reg":"BULL · L1–L4","px":60.17,"fk":98.43,"sk":54.63,"l1":38.24,"l2":32.78,"l3":27.32,"l4":21.85,"d":57.34,"below":null,"vf":-38.87,"leg1":"prezzo sotto Fast KAMA","leg2":"non raggiunto","bar":"2026-11-01"},{"a":"XRP","cls":"crypto","tf":"1M","sector":"Crypto_Majors","exit_mode":"HYBRID","tp1":null,"tp2":null,"reg":"BULL · L1–L4","px":0.806,"fk":1.3708,"sk":1.1215,"l1":0.8972,"l2":0.7851,"l3":0.6729,"l4":0.5608,"d":-10.17,"below":"L1","vf":-41.2,"leg1":"prezzo sotto Fast KAMA","leg2":"non raggiunto","bar":"2026-11-01"},{"a":"ADA","cls":"crypto","tf":"1M","sector":"Crypto_Majors","exit_mode":"HYBRID","tp1":null,"tp2":null,"reg":"FLAT / BEAR TREND","px":0.1271,"fk":0.3088,"sk":0.6174,"l1":0.4322,"l2":0.3705,"l3":0.3087,"l4":0.247,"d":-70.59,"below":null,"vf":-58.85,"leg1":"prezzo sotto Fast KAMA","leg2":"non raggiunto","bar":"2026-11-01"},{"a":"DOGE","cls":"crypto","tf":"1M","sector":"Crypto_Majors","exit_mode":"HYBRID","tp1":null,"tp2":null,"reg":"BULL · L1–L4","px":0.04932,"fk":0.1156,"sk":0.1095,"l1":0.076663,"l2":0.065711,"l3":0.054759,"l4":0.043808,"d":-35.67,"below":"L3","vf":-57.35,"leg1":"prezzo sotto Fast KAMA","leg2":"non raggiunto","bar":"2026-11-01"},{"a":"AVAX","cls":"crypto","tf":"1M","sector":"Crypto_Majors","exit_mode":"HYBRID","tp1":null,"tp2":null,"reg":"BULL · L1–L4","px":5.735,"fk":17.08,"sk":8.6827,"l1":6.0779,"l2":5.2096,"l3":4.3414,"l4":3.4731,"d":-5.64,"below":"L1","vf":-66.42,"leg1":"prezzo sotto Fast KAMA","leg2":"non raggiunto","bar":"2026-11-01"},{"a":"LINK","cls":"crypto","tf":"1M","sector":"Crypto_Majors","exit_mode":"HYBRID","tp1":null,"tp2":null,"reg":"BULL · L1–L4","px":7.839,"fk":11.54,"sk":8.9043,"l1":6.233,"l2":5.3426,"l3":4.4521,"l4":3.5617,"d":25.77,"below":null,"vf":-32.06,"leg1":"prezzo sotto Fast KAMA","leg2":"non raggiunto","bar":"2026-11-01"},{"a":"UNI","cls":"crypto","tf":"1M","sector":"Crypto_Majors","exit_mode":"HYBRID","tp1":null,"tp2":null,"reg":"BULL · L1–L4","px":4.422,"fk":5.5208,"sk":4.9025,"l1":3.4317,"l2":2.9415,"l3":2.4512,"l4":1.961,"d":28.86,"below":null,"vf":-19.9,"leg1":"prezzo sotto Fast KAMA","leg2":"non raggiunto","bar":"2026-11-01"},{"a":"LTC","cls":"crypto","tf":"1M","sector":"Crypto_Majors","exit_mode":"HYBRID","tp1":null,"tp2":null,"reg":"FLAT / BEAR TREND","px":42.22,"fk":65.12,"sk":169.15,"l1":118.4,"l2":101.49,"l3":84.57,"l4":67.66,"d":-64.34,"below":null,"vf":-35.17,"leg1":"prezzo sotto Fast KAMA","leg2":"non raggiunto","bar":"2026-11-01"},{"a":"SUI","cls":"crypto","tf":"1M","sector":"Crypto_Majors","exit_mode":"HYBRID","tp1":null,"tp2":null,"reg":"FLAT / BEAR TREND","px":0.5705,"fk":1.0361,"sk":1.1953,"l1":0.8367,"l2":0.7172,"l3":0.5977,"l4":0.4781,"d":-31.82,"below":null,"vf":-44.94,"leg1":"prezzo sotto Fast KAMA","leg2":"non raggiunto","bar":"2026-11-01"},{"a":"AAVE","cls":"crypto","tf":"1M","sector":"Crypto_Majors","exit_mode":"HYBRID","tp1":null,"tp2":null,"reg":"BULL · L1–L4","px":94.28,"fk":121.53,"sk":81.31,"l1":56.92,"l2":48.78,"l3":40.65,"l4":32.52,"d":65.65,"below":null,"vf":-22.42,"leg1":"prezzo sotto Fast KAMA","leg2":"non raggiunto","bar":"2026-11-01"},{"a":"BCH","cls":"crypto","tf":"1M","sector":"Crypto_Majors","exit_mode":"HYBRID","tp1":null,"tp2":null,"reg":"BULL · L1–L4","px":185.6,"fk":319.91,"sk":259.38,"l1":181.56,"l2":155.63,"l3":129.69,"l4":103.75,"d":2.22,"below":null,"vf":-41.98,"leg1":"prezzo sotto Fast KAMA","leg2":"non raggiunto","bar":"2026-11-01"},{"a":"TRX","cls":"crypto","tf":"1M","sector":"Crypto_Majors","exit_mode":"HYBRID","tp1":null,"tp2":null,"reg":"BULL · L1–L4","px":0.2863,"fk":0.2728,"sk":0.2041,"l1":0.1429,"l2":0.1224,"l3":0.102,"l4":0.081631,"d":100.41,"below":null,"vf":4.96,"leg1":"prezzo sopra Fast KAMA","leg2":"non raggiunto","bar":"2026-11-01"}],"events":[{"time":"2026-12-18 19:11","asset":"SOL","field":"regime","before":"BULL · L1–L4","after":"FLAT / BEAR TREND"},{"time":"2026-12-18 19:12","asset":"ETH","field":"regime","before":"FLAT / BEAR TREND","after":"BULL · L1–L4"},{"time":"2026-12-18 19:12","asset":"SOL","field":"regime","before":"FLAT / BEAR TREND","after":"BULL · L1–L4"},{"time":"2026-12-18 19:12","asset":"DOGE","field":"regime","before":"FLAT / BEAR TREND","after":"BULL · L1–L4"},{"time":"2026-12-18 19:12","asset":"AVAX","field":"regime","before":"FLAT / BEAR TREND","after":"BULL · L1–L4"},{"time":"2026-12-18 19:12","asset":"LINK","field":"regime","before":"FLAT / BEAR TREND","after":"BULL · L1–L4"},{"time":"2026-12-18 19:12","asset":"UNI","field":"regime","before":"FLAT / BEAR TREND","after":"BULL · L1–L4"},{"time":"2026-12-18 19:12","asset":"NEAR","field":"regime","before":"FLAT / BEAR TREND","after":"BULL · L1–L4"},{"time":"2026-12-18 19:12","asset":"INJ","field":"regime","before":"FLAT / BEAR TREND","after":"BULL · L1–L4"},{"time":"2026-12-18 19:12","asset":"AAVE","field":"regime","before":"FLAT / BEAR TREND","after":"BULL · L1–L4"},{"time":"2026-12-18 19:12","asset":"BCH","field":"regime","before":"FLAT / BEAR TREND","after":"BULL · L1–L4"},{"time":"2026-12-18 19:12","asset":"HBAR","field":"regime","before":"FLAT / BEAR TREND","after":"BULL · L1–L4"},{"time":"2026-12-18 19:12","asset":"AXS","field":"regime","before":"FLAT / BEAR TREND","after":"BULL · L1–L4"},{"time":"2026-12-18 19:12","asset":"PEPE","field":"regime","before":"FLAT / BEAR TREND","after":"BULL · L1–L4"},{"time":"2026-12-18 19:12","asset":"CHZ","field":"regime","before":"FLAT / BEAR TREND","after":"BULL · L1–L4"}],"errors":["DBA","GLD","HYG","IEF","SLV","TLT","UNG","USO","AAPL","AMZN","ASML","AVGO","CAT","COST","ISRG","JPM","LLY","MSFT","NVDA","V","XOM","DIA","EEM","EFA","EWG","EWJ","EWT","EWU","EWY","EWZ","FXI","INDA","IWM","QQQ","SPY","COPX","GDX","IBB","IGV","ITA","ITB","JETS","KRE","SMH","TAN","URA","XBI","XOP","XRT","XLB","XLE","XLF","XLI","XLK","XLP","XLRE","XLU","XLV","XLY"]};
+
+(function() {
+  var state = { cls: "all", filt: "all", q: "" };
+
+  function isBull(r) { return r && r.reg && r.reg.indexOf("BULL") === 0; }
+  function isZone(r) { return isBull(r) && Boolean(r.below); }
+  function isFlat(r) { return !isBull(r); }
+
+  function fmtPx(x) {
+    if (x === null || x === undefined) return "—";
+    var a = Math.abs(x);
+    var d = a >= 10 ? 2 : a >= 0.1 ? 4 : a >= 0.001 ? 6 : 8;
+    return Number(x).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function fmtPct(x) {
+    if (x === null || x === undefined) return "—";
+    var n = Number(x);
+    return (n > 0 ? "+" : "") + n.toFixed(2) + "%";
+  }
+  function esc(s) {
+    return String(s === null || s === undefined ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function renderSeg(elId, options, activeVal, onPick) {
+    var el = document.getElementById(elId);
+    el.innerHTML = "";
+    options.forEach(function(opt) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = opt.label;
+      if (opt.value === activeVal) b.className = "active";
+      b.onclick = function() { onPick(opt.value); };
+      el.appendChild(b);
+    });
+  }
+
+  function render() {
+    var assets = CYCLE_LIVE.assets || [];
+    var bullAll = assets.filter(isBull);
+    var zoneAll = assets.filter(isZone);
+    var flatAll = assets.filter(isFlat);
+    var tradfiN = assets.filter(function(r) { return r.cls === "tradfi"; }).length;
+    var cryptoN = assets.filter(function(r) { return r.cls === "crypto"; }).length;
+    var errs = CYCLE_LIVE.errors || [];
+
+    document.getElementById("summary-line").textContent =
+      "Telemetria completa KAMA Cycle v2 su " + assets.length + " asset live (TradFi " + tradfiN + " · Crypto " + cryptoN +
+      "). Ultimo aggiornamento: " + CYCLE_LIVE.updated + ".";
+
+    document.getElementById("meta-pills").innerHTML =
+      '<span class="pill">Aggiornato <strong>' + esc(CYCLE_LIVE.updated) + "</strong></span>" +
+      '<span class="pill">Halving BTC <strong>M' + esc(CYCLE_LIVE.months) + " (M18: " + esc(CYCLE_LIVE.m18) + ")</strong></span>" +
+      '<span class="pill">Bull · L1–L4 <strong class="pos">' + bullAll.length + "</strong></span>" +
+      '<span class="pill">In Zona <strong class="acc">' + zoneAll.length + "</strong></span>" +
+      '<span class="pill">Flat / Bear <strong>' + flatAll.length + "</strong></span>" +
+      '<span class="pill">Errori Feed <strong class="' + (errs.length ? "neg" : "pos") + '">' + errs.length + "</strong></span>";
+
+    document.getElementById("overview-cards").innerHTML =
+      '<div class="card"><div class="card-title">BULL · L1–L4</div><div class="card-val pos">' + bullAll.length + " / " + assets.length + '</div><div class="card-detail">' + esc(bullAll.slice(0, 22).map(function(r){return r.a;}).join(", ") + (bullAll.length > 22 ? " ..." : "")) + "</div></div>" +
+      '<div class="card"><div class="card-title">In Zona Accumulo (L1–L4)</div><div class="card-val acc">' + zoneAll.length + '</div><div class="card-detail">' + esc(zoneAll.map(function(r){return r.a + " (" + r.below + ")";}).join(", ") || "Nessuno") + "</div></div>" +
+      '<div class="card"><div class="card-title">FLAT / BEAR TREND</div><div class="card-val">' + flatAll.length + " / " + assets.length + '</div><div class="card-detail">' + esc(flatAll.slice(0, 22).map(function(r){return r.a;}).join(", ") + (flatAll.length > 22 ? " ..." : "")) + "</div></div>" +
+      '<div class="card"><div class="card-title">Copertura Universo</div><div class="card-val">' + tradfiN + " / " + cryptoN + '</div><div class="card-detail">TradFi 1W (' + tradfiN + ") · Crypto 1M (" + cryptoN + ")</div></div>";
+
+    var q = state.q.trim().toUpperCase();
+    var inCls = assets.filter(function(r) { return state.cls === "all" || r.cls === state.cls; });
+    var rows = inCls.filter(function(r) {
+      if (q && r.a.toUpperCase().indexOf(q) === -1) return false;
+      if (state.filt === "bull") return isBull(r);
+      if (state.filt === "zone") return isZone(r);
+      if (state.filt === "flat") return isFlat(r);
+      return true;
+    }).sort(function(x, y) {
+      var rx = isZone(x) ? 0 : isBull(x) ? 1 : 2;
+      var ry = isZone(y) ? 0 : isBull(y) ? 1 : 2;
+      if (rx !== ry) return rx - ry;
+      return (x.d !== null && x.d !== undefined ? x.d : 1e9) - (y.d !== null && y.d !== undefined ? y.d : 1e9);
+    });
+
+    document.getElementById("board-heading").textContent =
+      "KAMA Cycle v2 · Universo Completo · " + rows.length + " visualizzati";
+
+    renderSeg("cls-seg", [
+      { value: "all", label: "Tutti (" + assets.length + ")" },
+      { value: "tradfi", label: "TradFi (" + tradfiN + ")" },
+      { value: "crypto", label: "Crypto (" + cryptoN + ")" }
+    ], state.cls, function(v) { state.cls = v; render(); });
+
+    renderSeg("filt-seg", [
+      { value: "all", label: "Tutti (" + inCls.length + ")" },
+      { value: "zone", label: "In Zona L1–L4 (" + inCls.filter(isZone).length + ")" },
+      { value: "bull", label: "Bull (" + inCls.filter(isBull).length + ")" },
+      { value: "flat", label: "Flat / Bear (" + inCls.filter(isFlat).length + ")" }
+    ], state.filt, function(v) { state.filt = v; render(); });
+
+    document.getElementById("board-body").innerHTML = rows.map(function(r) {
+      return "<tr>" +
+        "<td><strong>" + esc(r.a) + "</strong></td>" +
+        "<td>" + (r.cls === "crypto" ? "Crypto" : "TradFi") + "</td>" +
+        "<td>" + esc(r.tf) + "</td>" +
+        "<td>" + (isBull(r) ? '<span class="tag tag-bull">' + esc(r.reg) + "</span>" : '<span class="tag tag-flat">' + esc(r.reg) + "</span>") + "</td>" +
+        '<td class="num">' + fmtPx(r.px) + "</td>" +
+        '<td class="num">' + fmtPx(r.fk) + "</td>" +
+        '<td class="num">' + fmtPx(r.sk) + "</td>" +
+        '<td class="num ' + (r.vf >= 0 ? "pos" : "neg") + '">' + fmtPct(r.vf) + "</td>" +
+        '<td class="num">' + fmtPx(r.l1) + "</td>" +
+        '<td class="num">' + fmtPx(r.l2) + "</td>" +
+        '<td class="num">' + fmtPx(r.l3) + "</td>" +
+        '<td class="num">' + fmtPx(r.l4) + "</td>" +
+        '<td class="num ' + (r.d <= 0 && isBull(r) ? "acc" : "") + '">' + fmtPct(r.d) + "</td>" +
+        "<td>" + (r.below ? '<span class="tag tag-zone">' + esc(r.below) + "</span>" : "—") + "</td>" +
+        "<td>" + esc(r.leg1) + "</td>" +
+        "<td>" + esc(r.leg2) + "</td>" +
+        '<td class="num">' + esc(r.bar) + "</td>" +
+        "</tr>";
+    }).join("");
+
+    var events = (CYCLE_LIVE.events || []).slice().reverse();
+    document.getElementById("events-section").style.display = events.length ? "block" : "none";
+    document.getElementById("events-body").innerHTML = events.map(function(e) {
+      return "<tr>" +
+        '<td class="num">' + esc(e.time) + "</td>" +
+        "<td><strong>" + esc(e.asset) + "</strong></td>" +
+        "<td>" + esc(e.before) + "</td>" +
+        "<td>" + (String(e.after).indexOf("BULL") === 0 ? '<span class="tag tag-bull">' + esc(e.after) + "</span>" : '<span class="tag tag-flat">' + esc(e.after) + "</span>") + "</td>" +
+        "</tr>";
+    }).join("");
+  }
+
+  document.getElementById("search-input").addEventListener("input", function(e) {
+    state.q = e.target.value || "";
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

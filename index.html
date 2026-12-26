@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>@BudoBudoquant · KAMA Cycle v2 · Live Cycle Regime Board</title>
+<style>
+  :root {
+    --bg: #07090d;
+    --surface: #0e1219;
+    --surface-2: #141923;
+    --border: #1e2533;
+    --text: #eef1f6;
+    --muted: #8b95a7;
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.14);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.14);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.14);
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.14);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 24px 16px 56px; }
+  header { margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+  h1 { margin: 0 0 8px; font-size: 1.45rem; font-weight: 700; letter-spacing: -0.01em; }
+  .subtitle { margin: 0; color: var(--muted); font-size: 0.92rem; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px; font-size: 0.78rem;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    font-family: var(--mono);
+  }
+  .pill strong { color: var(--text); font-weight: 600; }
+  section {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px; margin-bottom: 18px;
+  }
+  h2 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 600; }
+  .caption { margin: 0 0 14px; color: var(--muted); font-size: 0.84rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .card {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+  }
+  .card-title { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .card-val { font-size: 1.3rem; font-weight: 700; font-family: var(--mono); margin: 4px 0; }
+  .card-detail { font-size: 0.78rem; color: var(--muted); word-break: break-word; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .seg { display: inline-flex; flex-wrap: wrap; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 3px; }
+  .seg button {
+    border: 0; background: transparent; color: var(--muted); padding: 6px 11px;
+    border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 500;
+  }
+  .seg button.active { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
+  .search {
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 12px; border-radius: 8px; font-size: 0.86rem; min-width: 210px;
+  }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; background: var(--surface-2); }
+  td.num, th.num { text-align: right; font-family: var(--mono); }
+  tr:last-child td { border-bottom: 0; }
+  tr:hover td { background: rgba(255, 255, 255, 0.02); }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; font-family: var(--mono); }
+  .tag-bull { background: var(--green-bg); color: var(--green); }
+  .tag-zone { background: var(--accent-bg); color: var(--accent); }
+  .tag-flat { background: rgba(139, 149, 167, 0.14); color: var(--muted); }
+  .pos { color: var(--green); }
+  .acc { color: var(--accent); }
+  .neg { color: var(--red); }
+  footer { text-align: center; color: var(--muted); font-size: 0.78rem; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>@BudoBudoquant · KAMA Cycle v2 · Live Cycle Regime Board</h1>
+    <p class="subtitle" id="summary-line"></p>
+    <div class="badge-row" id="meta-pills"></div>
+  </header>
+
+  <section>
+    <h2>Cycle Regime Overview</h2>
+    <p class="caption">Higher-timeframe macro cycle compass across TradFi (Weekly) and Crypto (Monthly), evaluated strictly on confirmed closed cycle bars.</p>
+    <div class="cards" id="overview-cards"></div>
+  </section>
+
+  <section>
+    <h2 id="board-heading">KAMA Cycle v2 · Live Universe</h2>
+    <p class="caption">Assets in a confirmed Bull Cycle wait for pullbacks into their accumulation zone; Flat / Bear Cycle assets remain inactive.</p>
+    <div class="controls">
+      <div class="seg" id="cls-seg"></div>
+      <div class="seg" id="filt-seg"></div>
+      <input class="search" id="search-input" type="search" placeholder="Search symbol (e.g. BTC, AAPL, GLD)..." />
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Asset</th>
+            <th>Class</th>
+            <th>Cycle TF</th>
+            <th>Cycle Regime</th>
+            <th class="num">Last Price</th>
+            <th class="num">Dist to Zone</th>
+            <th>Phase Status</th>
+            <th>Last Closed Bar</th>
+          </tr>
+        </thead>
+        <tbody id="board-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="events-section">
+    <h2>Recent Cycle Regime Transitions</h2>
+    <p class="caption">Latest confirmed higher-timeframe regime changes recorded by the live scanner.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Time (CET)</th>
+            <th>Asset</th>
+            <th>Previous Regime</th>
+            <th>New Regime</th>
+          </tr>
+        </thead>
+        <tbody id="events-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    @BudoBudoquant · KAMA Cycle v2 · Automated Live Cycle Regime Board · Informational only, not financial advice.
+  </footer>
+</div>
+
+<script>
+const PUBLIC_CYCLE = {"updated":"2026-12-26 15:50 CET","universe":{"tradfi":61,"crypto":15,"total":17},"assets":[{"a":"NFLX","cls":"tradfi","tf":"1M","reg":"BULL · ARMED","px":65.59,"d":7.93,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-01"},{"a":"XLC","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":118.03,"d":25.67,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"BTC","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":49390.82,"d":11.76,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-11-01"},{"a":"ETH","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":1577.64,"d":9.96,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-11-01"},{"a":"BNB","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":466.8,"d":38.58,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-11-01"},{"a":"SOL","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":60.17,"d":57.34,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-11-01"},{"a":"XRP","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":0.806,"d":-10.17,"zone":"Zone 1","status":"In Accumulation Zone (Zone 1)","bar":"2026-11-01"},{"a":"ADA","cls":"crypto","tf":"1M","reg":"FLAT / BEAR","px":0.1271,"d":-70.59,"zone":null,"status":"Flat / Bear · No Entry","bar":"2026-11-01"},{"a":"DOGE","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":0.04932,"d":-35.67,"zone":"Zone 3","status":"In Accumulation Zone (Zone 3)","bar":"2026-11-01"},{"a":"AVAX","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":5.735,"d":-5.64,"zone":"Zone 1","status":"In Accumulation Zone (Zone 1)","bar":"2026-11-01"},{"a":"LINK","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":7.839,"d":25.77,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-11-01"},{"a":"UNI","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":4.422,"d":28.86,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-11-01"},{"a":"LTC","cls":"crypto","tf":"1M","reg":"FLAT / BEAR","px":42.22,"d":-64.34,"zone":null,"status":"Flat / Bear · No Entry","bar":"2026-11-01"},{"a":"SUI","cls":"crypto","tf":"1M","reg":"FLAT / BEAR","px":0.5705,"d":-31.82,"zone":null,"status":"Flat / Bear · No Entry","bar":"2026-11-01"},{"a":"AAVE","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":94.28,"d":65.65,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-11-01"},{"a":"BCH","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":185.6,"d":2.22,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-11-01"},{"a":"TRX","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":0.2863,"d":100.41,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-11-01"}],"events":[{"time":"2026-12-18 19:11","asset":"SOL","before":"BULL · ARMED","after":"FLAT / BEAR"},{"time":"2026-12-18 19:12","asset":"ETH","before":"FLAT / BEAR","after":"BULL · ARMED"},{"time":"2026-12-18 19:12","asset":"SOL","before":"FLAT / BEAR","after":"BULL · ARMED"},{"time":"2026-12-18 19:12","asset":"DOGE","before":"FLAT / BEAR","after":"BULL · ARMED"},{"time":"2026-12-18 19:12","asset":"AVAX","before":"FLAT / BEAR","after":"BULL · ARMED"},{"time":"2026-12-18 19:12","asset":"LINK","before":"FLAT / BEAR","after":"BULL · ARMED"},{"time":"2026-12-18 19:12","asset":"UNI","before":"FLAT / BEAR","after":"BULL · ARMED"},{"time":"2026-12-18 19:12","asset":"NEAR","before":"FLAT / BEAR","after":"BULL · ARMED"},{"time":"2026-12-18 19:12","asset":"INJ","before":"FLAT / BEAR","after":"BULL · ARMED"},{"time":"2026-12-18 19:12","asset":"AAVE","before":"FLAT / BEAR","after":"BULL · ARMED"},{"time":"2026-12-18 19:12","asset":"BCH","before":"FLAT / BEAR","after":"BULL · ARMED"},{"time":"2026-12-18 19:12","asset":"HBAR","before":"FLAT / BEAR","after":"BULL · ARMED"},{"time":"2026-12-18 19:12","asset":"AXS","before":"FLAT / BEAR","after":"BULL · ARMED"},{"time":"2026-12-18 19:12","asset":"PEPE","before":"FLAT / BEAR","after":"BULL · ARMED"},{"time":"2026-12-18 19:12","asset":"CHZ","before":"FLAT / BEAR","after":"BULL · ARMED"}]};
+
+(function() {
+  var state = { cls: "all", filt: "all", q: "" };
+
+  function isBull(r) { return r && r.reg && r.reg.indexOf("BULL") === 0; }
+  function isZone(r) { return isBull(r) && Boolean(r.zone); }
+  function isFlat(r) { return !isBull(r); }
+
+  function fmtPx(x) {
+    if (x === null || x === undefined) return "—";
+    var a = Math.abs(x);
+    var d = a >= 10 ? 2 : a >= 0.1 ? 4 : a >= 0.001 ? 6 : 8;
+    return Number(x).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function fmtPct(x) {
+    if (x === null || x === undefined) return "—";
+    var n = Number(x);
+    return (n > 0 ? "+" : "") + n.toFixed(2) + "%";
+  }
+  function esc(s) {
+    return String(s === null || s === undefined ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function regBadge(r) {
+    if (isBull(r)) return '<span class="tag tag-bull">' + esc(r.reg) + "</span>";
+    return '<span class="tag tag-flat">' + esc(r.reg) + "</span>";
+  }
+  function statusBadge(r) {
+    if (isZone(r)) return '<span class="tag tag-zone">' + esc(r.status) + "</span>";
+    return esc(r.status);
+  }
+  function renderSeg(elId, options, activeVal, onPick) {
+    var el = document.getElementById(elId);
+    el.innerHTML = "";
+    options.forEach(function(opt) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = opt.label;
+      if (opt.value === activeVal) b.className = "active";
+      b.onclick = function() { onPick(opt.value); };
+      el.appendChild(b);
+    });
+  }
+
+  function render() {
+    var assets = PUBLIC_CYCLE.assets || [];
+    var bullAll = assets.filter(isBull);
+    var zoneAll = assets.filter(isZone);
+    var flatAll = assets.filter(isFlat);
+    var tradfiN = assets.filter(function(r) { return r.cls === "tradfi"; }).length;
+    var cryptoN = assets.filter(function(r) { return r.cls === "crypto"; }).length;
+
+    document.getElementById("summary-line").textContent =
+      "Live macro cycle regime and accumulation phase status for " + assets.length +
+      " assets across TradFi (Weekly) and Crypto (Monthly). Last update: " + PUBLIC_CYCLE.updated + ".";
+
+    document.getElementById("meta-pills").innerHTML =
+      '<span class="pill">Updated <strong>' + esc(PUBLIC_CYCLE.updated) + "</strong></span>" +
+      '<span class="pill">Universe <strong>' + assets.length + " assets</strong></span>" +
+      '<span class="pill">Bull Cycle <strong class="pos">' + bullAll.length + "</strong></span>" +
+      '<span class="pill">In Entry Zone <strong class="acc">' + zoneAll.length + "</strong></span>" +
+      '<span class="pill">Flat / Bear <strong>' + flatAll.length + "</strong></span>";
+
+    document.getElementById("overview-cards").innerHTML =
+      '<div class="card"><div class="card-title">Bull Cycle · Armed</div><div class="card-val pos">' + bullAll.length + " / " + assets.length + '</div><div class="card-detail">' + esc(bullAll.slice(0, 22).map(function(r){return r.a;}).join(", ") + (bullAll.length > 22 ? " ..." : "")) + "</div></div>" +
+      '<div class="card"><div class="card-title">Active Accumulation Zone</div><div class="card-val acc">' + zoneAll.length + '</div><div class="card-detail">' + esc(zoneAll.map(function(r){return r.a + " (" + r.zone + ")";}).join(", ") || "None") + "</div></div>" +
+      '<div class="card"><div class="card-title">Flat / Bear Cycle</div><div class="card-val">' + flatAll.length + " / " + assets.length + '</div><div class="card-detail">' + esc(flatAll.slice(0, 22).map(function(r){return r.a;}).join(", ") + (flatAll.length > 22 ? " ..." : "")) + "</div></div>" +
+      '<div class="card"><div class="card-title">Universe Split</div><div class="card-val">' + tradfiN + " / " + cryptoN + '</div><div class="card-detail">TradFi Weekly (' + tradfiN + ") · Crypto Monthly (" + cryptoN + ")</div></div>";
+
+    var q = state.q.trim().toUpperCase();
+    var inCls = assets.filter(function(r) { return state.cls === "all" || r.cls === state.cls; });
+    var rows = inCls.filter(function(r) {
+      if (q && r.a.toUpperCase().indexOf(q) === -1) return false;
+      if (state.filt === "bull") return isBull(r);
+      if (state.filt === "zone") return isZone(r);
+      if (state.filt === "flat") return isFlat(r);
+      return true;
+    }).sort(function(x, y) {
+      var rx = isZone(x) ? 0 : isBull(x) ? 1 : 2;
+      var ry = isZone(y) ? 0 : isBull(y) ? 1 : 2;
+      if (rx !== ry) return rx - ry;
+      return (x.d !== null && x.d !== undefined ? x.d : 1e9) - (y.d !== null && y.d !== undefined ? y.d : 1e9);
+    });
+
+    document.getElementById("board-heading").textContent =
+      "KAMA Cycle v2 · Live Universe · " + rows.length + " shown";
+
+    renderSeg("cls-seg", [
+      { value: "all", label: "All (" + assets.length + ")" },
+      { value: "tradfi", label: "TradFi (" + tradfiN + ")" },
+      { value: "crypto", label: "Crypto (" + cryptoN + ")" }
+    ], state.cls, function(v) { state.cls = v; render(); });
+
+    renderSeg("filt-seg", [
+      { value: "all", label: "All (" + inCls.length + ")" },
+      { value: "zone", label: "In Zone (" + inCls.filter(isZone).length + ")" },
+      { value: "bull", label: "Bull (" + inCls.filter(isBull).length + ")" },
+      { value: "flat", label: "Flat / Bear (" + inCls.filter(isFlat).length + ")" }
+    ], state.filt, function(v) { state.filt = v; render(); });
+
+    document.getElementById("board-body").innerHTML = rows.map(function(r) {
+      var dClass = r.d !== null && r.d !== undefined && r.d <= 0 && isBull(r) ? "acc" : "";
+      return "<tr>" +
+        "<td><strong>" + esc(r.a) + "</strong></td>" +
+        "<td>" + (r.cls === "crypto" ? "Crypto" : "TradFi") + "</td>" +
+        "<td>" + esc(r.tf) + "</td>" +
+        "<td>" + regBadge(r) + "</td>" +
+        '<td class="num">' + fmtPx(r.px) + "</td>" +
+        '<td class="num ' + dClass + '">' + fmtPct(r.d) + "</td>" +
+        "<td>" + statusBadge(r) + "</td>" +
+        '<td class="num">' + esc(r.bar) + "</td>" +
+        "</tr>";
+    }).join("");
+
+    var events = (PUBLIC_CYCLE.events || []).slice().reverse();
+    document.getElementById("events-section").style.display = events.length ? "block" : "none";
+    document.getElementById("events-body").innerHTML = events.map(function(e) {
+      return "<tr>" +
+        '<td class="num">' + esc(e.time) + "</td>" +
+        "<td><strong>" + esc(e.asset) + "</strong></td>" +
+        "<td>" + esc(e.before) + "</td>" +
+        "<td>" + (String(e.after).indexOf("BULL") === 0 ? '<span class="tag tag-bull">' + esc(e.after) + "</span>" : '<span class="tag tag-flat">' + esc(e.after) + "</span>") + "</td>" +
+        "</tr>";
+    }).join("");
+  }
+
+  document.getElementById("search-input").addEventListener("input", function(e) {
+    state.q = e.target.value || "";
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

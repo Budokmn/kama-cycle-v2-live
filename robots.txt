@@ -1,0 +1,2 @@
+User-agent: *
+Disallow: /private-budo-cycle-4921-m8q3/
